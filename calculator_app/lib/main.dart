@@ -1,5 +1,30 @@
 import 'package:flutter/material.dart';
 
+bool _isDigitLabel(String label) =>
+    label.length == 1 && int.tryParse(label) != null;
+
+Color _digitButtonBackground(int digit, ColorScheme colorScheme) {
+  final palette = [
+    colorScheme.primaryContainer,
+    colorScheme.secondaryContainer,
+    colorScheme.tertiaryContainer,
+  ];
+  final base = HSLColor.fromColor(palette[digit % palette.length]);
+  final hue = (base.hue + digit * 31) % 360;
+  final saturation = (base.saturation + 0.16).clamp(0.40, 0.78).toDouble();
+  final lightness = (0.36 + (digit % 5) * 0.08).clamp(0.36, 0.70).toDouble();
+
+  return base
+      .withHue(hue)
+      .withSaturation(saturation)
+      .withLightness(lightness)
+      .toColor();
+}
+
+Color _buttonForegroundFor(Color background) {
+  return background.computeLuminance() > 0.179 ? Colors.black : Colors.white;
+}
+
 void main() {
   runApp(const CalculatorApp());
 }
@@ -246,6 +271,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
 
   Widget _buildButton(String label) {
     Color? background;
+    Color foreground = Colors.white;
     VoidCallback? handler;
 
     if (label == 'C') {
@@ -262,14 +288,18 @@ class _CalculatorPageState extends State<CalculatorPage> {
       handler = () => _onOperatorPress(label);
     } else if (label == '.') {
       handler = _onDecimalPress;
-    } else {
+    } else if (_isDigitLabel(label)) {
+      final digit = int.parse(label);
+      final colorScheme = Theme.of(context).colorScheme;
+      background = _digitButtonBackground(digit, colorScheme);
+      foreground = _buttonForegroundFor(background);
       handler = () => _onDigitPress(label);
     }
 
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: background,
-        foregroundColor: Colors.white,
+        foregroundColor: foreground,
         textStyle: const TextStyle(fontSize: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),

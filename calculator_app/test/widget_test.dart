@@ -17,7 +17,129 @@ Future<void> _tapButtons(WidgetTester tester, List<String> labels) async {
   }
 }
 
+Future<void> _pumpCalculatorPage(
+  WidgetTester tester, {
+  Color seed = Colors.indigo,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(
+        colorSchemeSeed: seed,
+        useMaterial3: true,
+      ),
+      home: const CalculatorPage(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+ElevatedButton _gridButton(WidgetTester tester, String label) {
+  final gridFinder = find.byType(GridView);
+  final textFinder =
+      find.descendant(of: gridFinder, matching: find.text(label));
+  final buttonFinder = find.ancestor(
+    of: textFinder,
+    matching: find.byType(ElevatedButton),
+  );
+
+  expect(buttonFinder, findsOneWidget);
+  return tester.widget<ElevatedButton>(buttonFinder);
+}
+
+Color? _buttonBackground(WidgetTester tester, String label) {
+  return _gridButton(tester, label).style?.backgroundColor?.resolve({});
+}
+
+Color? _buttonForeground(WidgetTester tester, String label) {
+  return _gridButton(tester, label).style?.foregroundColor?.resolve({});
+}
+
+Map<String, Color> _digitBackgrounds(WidgetTester tester) {
+  return {
+    for (final digit in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
+      digit: _buttonBackground(tester, digit)!,
+  };
+}
+
 void main() {
+  testWidgets('keeps the existing button grid labels and order',
+      (tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tester.pumpAndSettle();
+
+    final gridFinder = find.byType(GridView);
+    final gridLabels = tester
+        .widgetList<Text>(find.descendant(
+          of: gridFinder,
+          matching: find.byType(Text),
+        ))
+        .map((text) => text.data)
+        .whereType<String>()
+        .toList();
+
+    expect(gridLabels, [
+      'C',
+      '⌫',
+      '÷',
+      '×',
+      '7',
+      '8',
+      '9',
+      '−',
+      '4',
+      '5',
+      '6',
+      '+',
+      '1',
+      '2',
+      '3',
+      '=',
+      '0',
+      '.',
+    ]);
+  });
+
+  testWidgets('digit buttons use deterministic dynamic readable colors',
+      (tester) async {
+    await _pumpCalculatorPage(tester);
+
+    final initialBackgrounds = _digitBackgrounds(tester);
+    expect(initialBackgrounds.values.toSet(), hasLength(10));
+
+    for (final entry in initialBackgrounds.entries) {
+      final expectedForeground =
+          entry.value.computeLuminance() > 0.179 ? Colors.black : Colors.white;
+      expect(_buttonForeground(tester, entry.key), expectedForeground);
+    }
+
+    await _tapButtons(tester, ['1', '+', '2']);
+    expect(_digitBackgrounds(tester), initialBackgrounds);
+
+    await _pumpCalculatorPage(tester, seed: Colors.teal);
+    expect(_digitBackgrounds(tester), isNot(initialBackgrounds));
+  });
+
+  testWidgets('non-digit button colors remain unchanged', (tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tester.pumpAndSettle();
+
+    const expectedBackgrounds = {
+      'C': Colors.redAccent,
+      '⌫': Colors.orangeAccent,
+      '÷': Colors.blueAccent,
+      '×': Colors.blueAccent,
+      '−': Colors.blueAccent,
+      '+': Colors.blueAccent,
+      '=': Colors.green,
+      '.': null,
+    };
+
+    for (final entry in expectedBackgrounds.entries) {
+      expect(_buttonBackground(tester, entry.key), entry.value);
+      expect(_buttonForeground(tester, entry.key), Colors.white);
+    }
+  });
+
   testWidgets('enters multi-digit numbers and honors backspace',
       (tester) async {
     await tester.pumpWidget(const CalculatorApp());
