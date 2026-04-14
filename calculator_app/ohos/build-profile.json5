@@ -1,0 +1,52 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/dongyang/.ohos/config/default_ohos_a_6_ipo00zMR0M-nnMSMIWBhqiS-fW30CKiFBih1Os4=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001A34AE124B0B686DF344DB7ED8AE752C8D136DDC240E81422507DCBB85C3D41A52BB8524AB700B",
+          "profile": "/Users/dongyang/.ohos/config/default_ohos_a_6_ipo00zMR0M-nnMSMIWBhqiS-fW30CKiFBih1Os4=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/dongyang/.ohos/config/default_ohos_a_6_ipo00zMR0M-nnMSMIWBhqiS-fW30CKiFBih1Os4=.p12",
+          "storePassword": "0000001A5E5CF853B4B6EF0C92EE1D160A1A7F784136F5FB8E8A881183F4F7C7132F4DCBE0A8CC48403F"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "profile"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
